@@ -61,6 +61,7 @@ diario.adicionar_tag(Tags("Secreto"))
 diario.adicionar_tag(Tags("Mágico"))
 diario.adicionar_tag(Tags("Livro"))
 
+chave.adicionar_tag(Tags("Secreto"))
 
 # -------- RESULTADO --------
 print(cena.titulo)
@@ -91,3 +92,9 @@ if relacoes:
     for relacao in relacoes:
         if relacao.origem == diario or relacao.destino == diario:
             print(f"Origem: {relacao.origem.nome} - Destino: {relacao.destino.nome} - Tipo: {relacao.tipo}")
+
+filtrado = cena.filtrar_tag_cena(Tags("Secreto"))
+
+print("--- ELEMENTOS ENCONTRADOS ---")
+for elemento in filtrado:
+    print(f"{elemento.nome} ({elemento.tipo}): {elemento.descricao}")

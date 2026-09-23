@@ -21,3 +21,5 @@ class Container:
     
     def remover_container(self, container):
         self.container.remove(container)
+
+    #Futuramente colocar busca nos containers filhos de um container
