@@ -25,7 +25,7 @@ class Scene:
     def remover_relacao(self, relacao):
         self.relacao.remove(relacao)
 
-    def filtrar_por_tag(self, tag_busca):
+    def filtrar_tag_cena(self, tag_busca):
         resultados = []
 
         #Aceita "secreto" ou Tags("secreto")
