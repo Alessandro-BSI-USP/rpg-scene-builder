@@ -4,7 +4,7 @@ class Scene:
     def __init__(self, titulo):
         self.titulo = titulo
         self.elementos = []
-        self.container = []
+        self.containers = []
         self.relacao = []
 
     def adicionar_elemento(self, elemento):
@@ -14,10 +14,10 @@ class Scene:
         self.elementos.remove(elemento)
 
     def adicionar_container(self, container):
-        self.container.append(container)
+        self.containers.append(container)
 
     def remover_container(self, container):
-        self.container.remove(container)
+        self.containers.remove(container)
 
     def adicionar_relacao(self, relacao):
         self.relacao.append(relacao)

@@ -5,7 +5,10 @@ from domain.container import Container
 
 
 class SaveScene:
-    def salvar_cena(self, cena:Scene) -> int:
+    def __init__(self):
+        self.save_container = SaveContainer()
+  
+    def salvar_cena(self, cena: Scene) -> int:
         with get_connection() as conn:
             cursor = conn.cursor()
 
@@ -21,7 +24,11 @@ class SaveScene:
                     (elemento.nome, elemento.tipo, elemento.descricao, cena_id)
                 )
             conn.commit()
-            return cena_id
+
+        for cont in cena.containers:
+            self.save_container.salvar_container(id_cena=cena_id, container=cont)
+
+        return cena_id
 
     def carregar_cena_id(self, id_cena: int) -> Scene:
         with get_connection() as conn:
@@ -42,19 +49,20 @@ class SaveScene:
                 novo_elemento = Element(nome=elem_row[0], tipo=elem_row[1], descricao=elem_row[2])
                 nova_cena.adicionar_elemento(novo_elemento)
 
-            return nova_cena
+            cursor.execute(
+                "SELECT id FROM containers WHERE scene_id = ? AND parent_container_id IS NULL", 
+                (id_cena,)
+            )
+            container_ids = cursor.fetchall()
 
-'''
-        CREATE TABLE IF NOT EXISTS containers (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nome TEXT NOT NULL,
-            descricao TEXT,
-            scene_id INTEGER,
-            parent_container_id INTEGER,
-            FOREIGN KEY (scene_id) REFERENCES scenes(id) ON DELETE CASCADE,
-            FOREIGN KEY (parent_container_id) REFERENCES containers(id) ON DELETE CASCADE
-        )
-    '''
+        #Reconstruir containes da cena
+        for cont_row in container_ids:
+            cont_id = cont_row[0]
+            container_objeto = self.save_container.carregar_container(cont_id)
+            if container_objeto:
+                nova_cena.adicionar_container(container_objeto)
+
+        return nova_cena
 
 class SaveContainer:
     def salvar_container(self, id_cena: int, container: Container, id_parent_container: int = None ) -> Container:
@@ -125,5 +133,20 @@ class SaveContainer:
                 novo_container.adicionar_container(novo_sub_container)
 
         return novo_container
+
+
+class SaveElement:
+    def salvar_elemento(self, elemento: Element, id_cena: int = None, id_container: int = None) -> int:
+        with get_connection() as conn:
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "INSERT INTO elements (nome, tipo, descricao, scene_id, container_id) VALUES (?, ?, ? ,? , ?)",
+                (elemento.nome, elemento.tipo, elemento.descricao, id_cena, id_container)
+            )     
+
+            novo_elemento = cursor.lastrowid
+            conn.commit()
+            return novo_elemento
         
 print("Dados Salvos")
